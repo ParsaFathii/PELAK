@@ -2,7 +2,7 @@
 
 **No pretrained weights ship with Pelak** — licensing of third-party ANPR
 weights is usually unclear and bundling arbitrary downloads without
-integrity pins is unsafe (ADR-003).
+integrity pins is unsafe.
 
 ## Registering your own detector
 

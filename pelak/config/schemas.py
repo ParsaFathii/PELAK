@@ -32,7 +32,7 @@ class DetectorConfig(BaseConfig):
     device: str = Field(default="auto")
     half_precision: bool = Field(default=False, description="FP16 inference (GPU only).")
 
-    # Classical backend tuning (documented in docs/architecture/detection.md)
+    # Classical backend tuning (documented in docs/architecture.md)
     min_plate_height_px: int = Field(default=18, ge=4)
     aspect_ratio_range: tuple[float, float] = Field(default=(2.2, 6.5))
 
@@ -47,7 +47,7 @@ class PreprocessingConfig(BaseConfig):
     grayscale: bool = True
     # NOTE: illumination correction divides by a morphological background
     # estimate which flattens glyph strokes — measured to hurt template
-    # OCR, so it ships OFF by default (see docs/architecture/ocr.md).
+    # OCR, so it ships OFF by default (see docs/architecture.md).
     illumination_correction: bool = False
     denoise: bool = False
     sharpen: bool = False

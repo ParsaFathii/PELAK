@@ -167,7 +167,7 @@ class ImageQuality(BaseModel):
     """Measured plate-crop quality metrics.
 
     All scores are normalised to ``[0, 1]`` where 1 is best. The exact
-    definitions are documented in `docs/architecture/quality.md`.
+    definitions are documented in `docs/architecture.md`.
     """
 
     model_config = ConfigDict(extra="forbid")

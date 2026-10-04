@@ -38,7 +38,7 @@ logger = get_logger("pipeline.video")
 class VideoPipeline:
     """Frame-sampled recognition with track-consistent re-OCR.
 
-    Strategy (docs/architecture/video.md):
+    Strategy (docs/architecture.md):
 
     * frames are sampled every ``sample_stride`` frames;
     * detection runs on every *processed* frame; tracked boxes are re-used

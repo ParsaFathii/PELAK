@@ -1,6 +1,6 @@
 """IoU-based multi-object tracker with temporal plate voting.
 
-Design (ADR-006, docs/architecture/tracking.md):
+Design (docs/architecture.md):
 
 * greedy IoU matching between last-known boxes and new detections;
 * track lifecycle: TENTATIVE -> CONFIRMED -> LOST (removed after

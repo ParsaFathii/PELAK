@@ -10,7 +10,7 @@ makes template matching a credible, dependency-free OCR strategy:
 * similarity is `TM_CCOEFF_NORMED` (normalised cross-correlation), a value
   with a clear meaning: 1 = identical binary shapes.
 
-Known trade-off (documented in docs/architecture/ocr.md): the real plate
+Known trade-off (documented in docs/architecture.md): the real plate
 glyph font differs from Vazirmatn, so absolute scores on photographs are
 lower than on synthetic renders. The engine therefore reports per-character
 scores rather than pretending to calibrated probabilities.

@@ -1,6 +1,6 @@
 """Custom plate OCR engine: contour segmentation + template matching.
 
-Pipeline (documented in docs/architecture/ocr.md):
+Pipeline (documented in docs/architecture.md):
 
     rectified crop
       -> Otsu binarisation (glyph pixels white)
@@ -88,7 +88,7 @@ class TemplateEngine:
         binary = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, (3, 3))
 
         # Remove the province-box frame (long thin lines) so its border
-        # cannot merge with adjacent digits — see docs/architecture/ocr.md.
+        # cannot merge with adjacent digits — see docs/architecture.md.
         binary = self._remove_frame_lines(binary)
 
         glyphs = self._segment(binary)
