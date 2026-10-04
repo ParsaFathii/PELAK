@@ -42,7 +42,7 @@ def attach_geometry(
         if contours:
             contour = max(contours, key=cv2.contourArea)
             rect = cv2.minAreaRect(contour)
-            box = cv2.boxPoints(rect)
+            box = np.asarray(cv2.boxPoints(rect), dtype=np.float64).reshape(-1, 2)
             quad = Quadrilateral(points=tuple((float(x), float(y)) for x, y in box))
             detection.geometry = PlateGeometry(
                 bbox=detection.bbox,
@@ -61,7 +61,7 @@ def attach_geometry(
             if contours:
                 contour = max(contours, key=cv2.contourArea)
                 rect = cv2.minAreaRect(contour)
-                rect_box = cv2.boxPoints(rect)
+                rect_box = np.asarray(cv2.boxPoints(rect), dtype=np.float64).reshape(-1, 2)
                 offset = np.array([detection.bbox.x1, detection.bbox.y1], dtype=np.float32)
                 points = rect_box + offset
                 quad = Quadrilateral(points=tuple((float(x), float(y)) for x, y in points))

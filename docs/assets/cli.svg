@@ -74,9 +74,9 @@
             <circle cx="22" cy="0" r="7" fill="#febc2e"/>
             <circle cx="44" cy="0" r="7" fill="#28c840"/>
             </g>
-        
+
     <g transform="translate(9, 41)" clip-path="url(#terminal-571062113-clip-terminal)">
-    
+
     <g class="terminal-571062113-matrix">
     <text class="terminal-571062113-r1" x="0" y="20" textLength="12.2" clip-path="url(#terminal-571062113-line-0)">$</text><text class="terminal-571062113-r2" x="12.2" y="20" textLength="902.8" clip-path="url(#terminal-571062113-line-0)">&#160;pelak&#160;image&#160;samples/images/sample_0008.png&#160;--output&#160;out&#160;--annotated&#160;--csv</text><text class="terminal-571062113-r2" x="976" y="20" textLength="12.2" clip-path="url(#terminal-571062113-line-0)">
 </text><text class="terminal-571062113-r2" x="0" y="44.4" textLength="780.8" clip-path="url(#terminal-571062113-line-1)">&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;Pelak&#160;—&#160;samples/images/sample_0008.png&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;</text><text class="terminal-571062113-r2" x="976" y="44.4" textLength="12.2" clip-path="url(#terminal-571062113-line-1)">
