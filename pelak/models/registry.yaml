@@ -1,0 +1,17 @@
+# Pelak model registry.
+#
+# The project ships NO pretrained weights by default. Register your own
+# detector weights here: a checksum is mandatory for the download path —
+# arbitrary internet downloads without integrity pins are refused.
+#
+# Example entry:
+#   models:
+#     my-yolon-plate:
+#       kind: detector
+#       description: "YOLOv8n trained on 12k Iranian plate crops"
+#       license: "proprietary — trained by me"
+#       url: "https://internal.example.com/pelak/yolon-plate.pt"   # optional
+#       sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+#       filename: "my-yolon-plate.pt"
+#       local_path: "models/weights/my-yolon-plate.pt"              # optional
+models: {}
