@@ -1,0 +1,41 @@
+# Iranian plate letters by category.
+# Source: Persian Wikipedia «پلاک خودرو در ایران», section «حروف مورد استفاده»,
+# accessed 2026-10-04. https://fa.wikipedia.org/wiki/پلاک_خودرو_در_ایران
+#
+# The middle letter of a plate identifies the vehicle category.
+# `private_letters` are the 13 letters used on ordinary private cars; every
+# other category has a dedicated letter.
+meta:
+  source: "Persian Wikipedia - پلاک خودرو در ایران (accessed 2026-10-04)"
+  license_note: "Factual government numbering scheme; compiled for engineering use."
+
+private_letters:
+  - "ب"
+  - "ج"
+  - "د"
+  - "س"
+  - "ص"
+  - "ط"
+  - "ق"
+  - "ل"
+  - "م"
+  - "ن"
+  - "و"
+  - "ه"
+  - "ی"
+
+# letter -> category (single letter categories)
+letter_categories:
+  "ا": government        # ادارات و نهادهای دولتی
+  "پ": police            # نیروی انتظامی
+  "ت": taxi              # تاکسی
+  "ث": military          # سپاه پاسداران (IRGC)
+  "ز": military          # وزارت دفاع
+  "ژ": disabled           # معلولین و جانبازان
+  "ش": military          # ارتش
+  "ع": public            # خودروهای عمومی
+  "ف": military          # ستاد فرماندهی کل نیروهای مسلح
+  "ک": agricultural      # ماشین‌آلات کشاورزی
+  "گ": temporary         # گذرموقت
+  "D": diplomatic        # دیپلمات‌ها (Latin)
+  "S": diplomatic        # خدمات سفارتخانه‌ها (Latin)

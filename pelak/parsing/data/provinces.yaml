@@ -1,0 +1,45 @@
+# Iranian province plate codes (the two-digit "ایران" box).
+# Source: Persian Wikipedia «پلاک خودرو در ایران», section «شهرستان‌ها و کد پلاک
+# استان‌ها به ترتیب الفبا», accessed 2026-10-04.
+#
+# IMPORTANT: codes are NOT unique per province — several codes are shared or
+# reassigned (e.g. 38 appears for both Tehran and Alborz counties; 32/42 are
+# used across the three Khorasan provinces). The mapping below therefore maps
+# code -> list of candidate provinces. Any code absent from this file is still
+# structurally valid (10-99) but unresolved to a province name.
+meta:
+  source: "Persian Wikipedia - پلاک خودرو در ایران (accessed 2026-10-04)"
+  note: "Code granularity is province-level; county-level assignments evolve over time."
+
+provinces:
+  "آذربایجان شرقی": [15, 25, 35]
+  "آذربایجان غربی": [17, 27, 37]
+  "اردبیل": [91]
+  "اصفهان": [13, 23, 43, 53, 67]
+  "البرز": [21, 30, 38, 68, 78]
+  "ایلام": [98]
+  "بوشهر": [48, 58]
+  "تهران": [11, 21, 22, 33, 38, 44, 55, 66, 77, 78, 88, 99, 10, 20, 30, 40, 50, 60, 70]
+  "چهارمحال و بختیاری": [71, 81]
+  "خراسان جنوبی": [32, 42, 52]
+  "خراسان رضوی": [12, 32, 42, 36, 74]
+  "خراسان شمالی": [26, 32, 42]
+  "خوزستان": [14, 24, 34]
+  "زنجان": [87, 97]
+  "سمنان": [86, 96]
+  "سیستان و بلوچستان": [85, 95]
+  "فارس": [63, 73, 83, 93]
+  "قزوین": [79, 89]
+  "قم": [16]
+  "کردستان": [51, 61]
+  "کرمان": [45, 65, 75]
+  "کرمانشاه": [19, 29]
+  "کهگیلویه و بویراحمد": [49]
+  "گلستان": [59, 69]
+  "گیلان": [46, 56, 76]
+  "لرستان": [31, 41]
+  "مازندران": [62, 72, 82, 92]
+  "مرکزی": [47, 57]
+  "هرمزگان": [84, 94]
+  "همدان": [18, 28]
+  "یزد": [54, 64]

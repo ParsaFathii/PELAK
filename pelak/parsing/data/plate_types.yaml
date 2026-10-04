@@ -1,0 +1,71 @@
+# Iranian plate categories with visual signatures used for *hint-based*
+# classification (colour) and grammar-based classification (letter).
+# Source: Persian Wikipedia «پلاک خودرو در ایران» (accessed 2026-10-04).
+#
+# Colour signatures are approximate BGR means measured on synthetic renders
+# and clean photos; they power the `plate_type` *hint* only — the recognised
+# middle letter is the authoritative signal. Colours marked unverified are not
+# used for classification at all.
+meta:
+  source: "Persian Wikipedia - پلاک خودرو در ایران (accessed 2026-10-04)"
+
+types:
+  private:
+    letter_category: private
+    background_bgr: [235, 235, 235]
+    text_color: dark
+    verified: true
+
+  taxi:
+    letter_category: taxi            # letter ت + TAXI label
+    background_bgr: [45, 200, 235]
+    text_color: dark
+    verified: true
+
+  public:
+    letter_category: public          # letter ع
+    background_bgr: [45, 200, 235]
+    text_color: dark
+    verified: true
+
+  agricultural:
+    letter_category: agricultural    # letter ک
+    background_bgr: [45, 200, 235]
+    text_color: dark
+    verified: true
+
+  government:
+    letter_category: government      # letter ا
+    background_bgr: [60, 50, 190]
+    text_color: light
+    verified: true
+
+  diplomatic:
+    letter_category: diplomatic      # letters D / S (Latin)
+    background_bgr: null             # colour NOT verified — do not classify by colour
+    text_color: null
+    verified: true
+
+  police:
+    letter_category: police           # letter پ
+    background_bgr: [95, 145, 70]
+    text_color: light
+    verified: true
+
+  military:
+    letter_category: military        # letters ث ز ش ف
+    background_bgr: null             # khaki/blue/green varies by branch — no single colour
+    text_color: null
+    verified: true
+
+  temporary:
+    letter_category: temporary       # letter گ + expiry date
+    background_bgr: null             # colour NOT verified
+    text_color: null
+    verified: true
+
+  disabled:
+    letter_category: disabled        # wheelchair symbol replaces the letter
+    background_bgr: [235, 235, 235]
+    text_color: dark
+    verified: true
