@@ -1,0 +1,20 @@
+# Pelak services: REST API + optional Streamlit web demo (CPU).
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      PELAK_MAX_UPLOAD_MB: "15"
+      # PELAK_API_KEY: change-me-optional
+      # PELAK_CORS_ORIGINS: "https://your-frontend.example"
+    restart: unless-stopped
+
+  web:
+    build: .
+    command: python -m streamlit run web/app.py --server.address 0.0.0.0 --server.port 8501 --browser.gatherUsageStats false
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    restart: unless-stopped
