@@ -26,7 +26,12 @@ Then:
 pelak models list
 pelak models verify my-plate-yolo
 pelak models download my-plate-yolo     # pinned URL + checksum only
-pelak checksum models/weights/my-plate-yolo.pt            # compute a SHA-256
+```
+
+A SHA-256 for a local file via Python:
+
+```bash
+python -c "from pelak.models.manager import ModelManager; print(ModelManager().checksum('models/weights/my-plate-yolo.pt'))"
 ```
 
 `downloads/` and `models/weights/*.pt` are gitignored — large binaries

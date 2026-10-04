@@ -35,14 +35,13 @@ automatically when the package isn't installed.
 
 ## CI
 
-Three workflows: **CI** (lint + types + tests + build on Python 3.10–3.13),
-**Lint** (pre-commit over all files) and **Release** (tag `v*` → verify,
-build, draft release). Windows gets one job (3.12) to keep the minute bill
-sane; the full matrix runs on Linux.
-
-The security workflow scans for committed secrets on every push. CodeQL and
-dependency review activate themselves when the repo is public — no setup
-needed on forks.
+Five workflows: **CI** (lint + types + tests + build on Python 3.10–3.13),
+**Lint** (pre-commit over all files), **Release** (tag `v*` → verify, build,
+draft release), **Security** (secret scan on every push; CodeQL and
+dependency review activate themselves when the repo is public) and **Demo**
+(deploys the browser demo to GitHub Pages — skips itself while the repo is
+private). Windows gets one job (3.12) to keep the minute bill sane; the full
+matrix runs on Linux.
 
 ## Conventions
 

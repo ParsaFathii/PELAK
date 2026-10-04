@@ -1,4 +1,4 @@
-"""Pelak — production-grade Iranian license plate recognition.
+"""Pelak — Iranian license plate recognition (detection, OCR, parsing, tracking).
 
 Public entry point: :class:`pelak.inference.predictor.PelakEngine`.
 

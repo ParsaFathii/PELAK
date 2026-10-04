@@ -4,8 +4,7 @@ Run with:
     streamlit run web/app.py
 
 Design notes: Persian-first labels with English secondary text, RTL
-rendering for plate results, and an honest limitations notice. The UI
-demonstrates engineering quality — no decorative fluff.
+rendering for plate results, and an honest limitations notice.
 """
 
 from __future__ import annotations
@@ -155,7 +154,7 @@ def tab_image(engine: PelakEngine) -> None:
 def tab_video(engine: PelakEngine) -> None:
     upload = st.file_uploader("ویدیو بارگذاری کنید | Upload video", type=["mp4", "avi", "mov"])
     if upload is None:
-        st.info("یک ویدیو (MP4/AVI) بارگذاری کنید تا ردیابی و تجمیع زمانی نمایش داده شود.")
+        st.info("یک ویدیو (MP4/AVI/MOV) بارگذاری کنید تا ردیابی و تجمیع زمانی نمایش داده شود.")
         return
 
     with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as tmp:

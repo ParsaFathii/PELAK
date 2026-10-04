@@ -1021,7 +1021,7 @@ for (const chip of document.querySelectorAll(".chip")) {
 
 function handleFile(file) {
   if (!/^image\//.test(file.type)) {
-    flashMessage("این فایل تصویر نیست — JPG یا PNG بدهید");
+    flashMessage("این فایل تصویر نیست — JPG، PNG یا WebP بدهید");
     return;
   }
   const url = URL.createObjectURL(file);

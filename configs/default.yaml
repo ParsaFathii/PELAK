@@ -1,5 +1,5 @@
 # Default configuration — balanced quality/speed on CPU.
-# Verified against configs README; every knob documented in docs/configuration.md.
+# Every knob is documented in docs/configuration.md.
 detector:
   backend: classical
   confidence_threshold: 0.30

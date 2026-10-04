@@ -100,7 +100,7 @@ REST API:
 ```bash
 pip install "pelak[api]"
 uvicorn api.main:app --reload
-# POST /api/v1/predict/image (multipart)
+# POST /api/v1/predict/image (multipart) | predict/video
 # GET  /api/v1/health | version | models | metrics
 ```
 
@@ -142,7 +142,7 @@ image ─▶ detection ─▶ rectification ─▶ OCR ─▶ normalisation ─�
   geometry filtering, explainable scoring, NMS, then a `minAreaRect` snug onto
   the plate body. Swap in YOLO via config when you have weights.
 - **Rectification** — quad ordering robust to rotation, perspective warp to a
-  canonical 601×128 crop, with a bail-out for implausible geometry.
+  canonical 602×128 crop, with a bail-out for implausible geometry.
 - **OCR** — contour segmentation (holes are letter interiors, merged blobs
   split at low-ink valleys), zone classification, then chamfer matching
   against Vazirmatn-rendered templates, with a grammar-constrained second

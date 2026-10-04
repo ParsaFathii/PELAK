@@ -4,7 +4,6 @@ title: "Pelak — Iranian License Plate Recognition"
 authors:
   - family-names: Fathi
     given-names: Parsa
-    orcid: ""
 version: 0.1.0
 date-released: "2026-10-04"
 identifiers:
@@ -12,9 +11,10 @@ identifiers:
     value: "https://github.com/ParsaFathii/pelak"
 repository-code: "https://github.com/ParsaFathii/pelak"
 abstract: >-
-  Production-grade Iranian license plate recognition: plate detection,
-  perspective correction, OCR, Iranian plate parsing, tracking, structured
-  outputs, benchmarking, and developer-friendly interfaces.
+  A zero-dependency classical computer-vision pipeline for Iranian license
+  plates: detection, perspective rectification, template OCR,
+  grammar-constrained parsing, video tracking, structured outputs, and
+  reproducible benchmarking.
 keywords:
   - anpr
   - license-plate-recognition

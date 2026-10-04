@@ -1,4 +1,4 @@
-"""Pelak CLI — professional command line interface.
+"""Pelak CLI — image, video and stream recognition commands.
 
 Commands mirror the documented developer experience:
 

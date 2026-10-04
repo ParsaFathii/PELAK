@@ -36,7 +36,7 @@ pip install "pelak[api]"
 uvicorn api.main:app --host 0.0.0.0 --port 8000
 ```
 
-`POST /api/v1/predict/image` (multipart) and the read-only
-`/api/v1/health|version|models|metrics` endpoints. Uploads are validated by
-magic bytes, capped, and never written to disk. Optional `PELAK_API_KEY`
-header check for exposing it beyond localhost.
+`POST /api/v1/predict/image` (multipart) and `POST /api/v1/predict/video`,
+plus the read-only `/api/v1/health|version|models|metrics` endpoints. Uploads
+are validated by magic bytes, capped, and never written to disk. Optional
+`PELAK_API_KEY` header check for exposing it beyond localhost.

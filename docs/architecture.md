@@ -36,7 +36,7 @@ The YOLO adapter speaks the same protocol if you have weights — see
 
 **Rectification** (`pelak/preprocessing/perspective.py`) — the detected quad is
 ordered TL/TR/BR/BL (sums and differences of coordinates, robust to rotation),
-then warped to a 601×128 canvas. If the quad's aspect ratio is more than 1.8
+then warped to a 602×128 canvas. If the quad's aspect ratio is more than 1.8
 away from the nominal 4.7, the geometry is probably wrong and the box is
 cropped without warping instead of producing garbage.
 
