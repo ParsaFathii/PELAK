@@ -1,0 +1,37 @@
+# Default configuration — balanced quality/speed on CPU.
+# Verified against configs README; every knob documented in docs/configuration.md.
+detector:
+  backend: classical
+  confidence_threshold: 0.30
+  iou_threshold: 0.45
+  image_size: 960
+  max_detections: 16
+  device: auto
+
+preprocessing:
+  grayscale: true
+  illumination_correction: false   # measured to hurt template OCR strokes
+  denoise: false
+  perspective_correction: true
+  resize_height_px: 128
+
+ocr:
+  backend: template
+  character_confidence_floor: 0.35
+
+tracking:
+  enabled: true
+  iou_match_threshold: 0.30
+  max_lost_frames: 15
+  min_observations: 2
+
+video:
+  sample_stride: 2
+  redetect_interval: 8
+  max_side_px: 1280
+
+performance:
+  mode: balanced
+
+logging:
+  level: INFO

@@ -1,0 +1,13 @@
+# CPU-optimised profile: smaller inputs, more frame skipping.
+detector:
+  backend: classical
+  image_size: 640
+
+preprocessing:
+  resize_height_px: 96
+
+video:
+  sample_stride: 3
+
+performance:
+  mode: speed
