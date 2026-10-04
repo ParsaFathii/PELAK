@@ -24,7 +24,5 @@ body:
     attributes:
       label: Scope checks
       options:
-        - label: I checked ROADMAP.md — this is not already planned
-          required: true
         - label: I checked existing issues — this is not a duplicate
           required: true

@@ -26,7 +26,7 @@ body:
   - type: textarea
     id: doctor
     attributes:
-      label: `pelak doctor` output
+      label: Pelak doctor output
       render: shell
     validations:
       required: true
