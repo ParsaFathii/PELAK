@@ -1,0 +1,11 @@
+# GPU profile: requires the optional YOLO backend with your own weights.
+# (No weights ship with Pelak — see models/registry.yaml.)
+detector:
+  backend: yolo
+  weights_path: models/weights/plate-yolo.pt   # <-- provide your trained weights
+  confidence_threshold: 0.35
+  image_size: 1280
+  device: auto
+
+performance:
+  mode: quality
