@@ -38,7 +38,7 @@ html, body, [class*="css"]  { font-family: 'Vazirmatn', sans-serif; }
 st.markdown(FA_CSS, unsafe_allow_html=True)
 
 
-@st.cache_resource(show_spinner="در حال آماده‌سازی موتور recogniser…")
+@st.cache_resource(show_spinner="در حال آماده‌سازی موتور…")
 def build_engine(config_name: str, confidence: float) -> PelakEngine:
     engine = PelakEngine.from_config(config_name)
     engine.settings.detector.confidence_threshold = confidence

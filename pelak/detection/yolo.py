@@ -4,7 +4,7 @@ The project deliberately ships no pretrained weights:
 
 * redistribution rights of third-party ANPR weights are usually unclear;
 * the Ultralytics package is AGPL-3.0 licensed, so it is kept an *optional*
-  extra and never imported by default (see THIRD_PARTY_LICENSES.md).
+  extra and never imported by default.
 
 Bring your own trained weights and point `detector.weights_path` at them.
 """

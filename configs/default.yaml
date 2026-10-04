@@ -13,7 +13,7 @@ preprocessing:
   illumination_correction: false   # measured to hurt template OCR strokes
   denoise: false
   perspective_correction: true
-  resize_height_px: 128
+  resize_height_px: 96
 
 ocr:
   backend: template

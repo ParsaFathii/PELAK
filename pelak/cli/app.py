@@ -14,6 +14,8 @@ Commands mirror the documented developer experience:
 
 from __future__ import annotations
 
+import json as _json
+import sys
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -70,9 +72,9 @@ def _fail(exc: PelakError, verbose: bool) -> None:
 
 def _print_frame_result(result: Any, json_output: bool) -> None:
     if json_output:
-        import json as _json
-
-        console.print_json(_json.dumps(frame_to_dict(result), ensure_ascii=False))
+        # machine output goes to stdout so it can be piped to jq; the rich
+        # console (tables, hints) stays on stderr by design
+        sys.stdout.write(_json.dumps(frame_to_dict(result), ensure_ascii=False) + "\n")
         return
 
     table = Table(title=f"Pelak — {result.source or 'result'}", show_lines=False)
@@ -331,7 +333,7 @@ def benchmark(
     output: Annotated[Path | None, typer.Option("--output", "-o")] = None,
     verbose: VerboseOption = False,
 ) -> None:
-    """Run the evaluation suite on a labelled dataset (see benchmarks/README.md)."""
+    """Run the evaluation suite on a labelled dataset (see docs/benchmarking.md)."""
     _apply_verbosity(verbose, False)
     from pelak.evaluation.benchmark import BenchmarkRunner, BenchmarkSettings
 

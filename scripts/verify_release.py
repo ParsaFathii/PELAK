@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-command release verification (spec §106).
+"""One-command release verification.
 
 Runs, in order: syntax compile, import checks, ruff, ruff-format (check),
 mypy, pytest, package build, CLI startup, config validation. Any failure
@@ -93,7 +93,7 @@ def check_packaged_modules() -> list[CheckResult]:
         try:
             importlib.import_module(module)
             results.append(CheckResult(f"package {module}", True))
-        except Exception as exc:  # noqa: BLE001 - any import failure is a failure
+        except Exception as exc:  # any import failure is a failure
             results.append(CheckResult(f"package {module}", False, str(exc)))
     return results
 
@@ -106,7 +106,7 @@ def check_configs() -> CheckResult:
         for profile in profiles:
             load_settings(profile)
         return CheckResult("config profiles", True, f"{len(profiles)} bundled profiles valid")
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return CheckResult("config profiles", False, str(exc))
 
 
@@ -137,15 +137,15 @@ def main() -> int:
     python = sys.executable
     checks: list[CheckResult] = []
 
-    checks.append(run_command("syntax compile", [python, "-m", "compileall", "-q", "pelak", "api", "web"]))
+    checks.append(
+        run_command("syntax compile", [python, "-m", "compileall", "-q", "pelak", "api", "web"])
+    )
     checks.extend(check_imports())
     checks.extend(check_packaged_modules())
     checks.append(check_configs())
     checks.append(check_assets())
-    checks.append(run_command("ruff", [python, "-m", "ruff", "check", "pelak", "api", "web", "scripts", "tests"]))
-    checks.append(
-        run_command("ruff format", [python, "-m", "ruff", "format", "--check", "pelak", "api", "web", "scripts", "tests"])
-    )
+    checks.append(run_command("ruff", [python, "-m", "ruff", "check", "."]))
+    checks.append(run_command("ruff format", [python, "-m", "ruff", "format", "--check", "."]))
     if not args.skip_mypy:
         checks.append(run_command("mypy", [python, "-m", "mypy"], timeout=600))
     checks.append(check_cli())
@@ -153,7 +153,11 @@ def main() -> int:
     if not args.fast:
         checks.append(run_command("pytest", [python, "-m", "pytest", "tests", "-q"], timeout=1200))
     if not args.skip_build:
-        checks.append(run_command("package build", [python, "-m", "build", "--wheel", "--outdir", "dist"], timeout=900))
+        checks.append(
+            run_command(
+                "package build", [python, "-m", "build", "--wheel", "--outdir", "dist"], timeout=900
+            )
+        )
 
     print()
     width = max(len(c.name) for c in checks) + 2

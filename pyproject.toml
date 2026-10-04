@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "pelak"
 version = "0.1.0"
-description = "Production-grade Iranian license plate recognition (ANPR) — detection, OCR, parsing, tracking, and structured analytics for real-world Iranian vehicle plates."
+description = "Iranian license plate recognition — detection, rectification, OCR, parsing and tracking for Iranian plates, built on OpenCV."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
@@ -69,6 +69,7 @@ dev = [
     "pytest-cov>=5.0",
     "ruff>=0.6",
     "mypy>=1.10",
+    "types-pyyaml>=6.0",
     "build>=1.2",
     "httpx>=0.27",
     "pre-commit>=3.7",
@@ -78,10 +79,11 @@ all = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/ParsaFathii/pelak"
-Repository = "https://github.com/ParsaFathii/pelak"
-Issues = "https://github.com/ParsaFathii/pelak/issues"
-Changelog = "https://github.com/ParsaFathii/pelak/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/ParsaFathii/PELAK"
+Repository = "https://github.com/ParsaFathii/PELAK"
+Issues = "https://github.com/ParsaFathii/PELAK/issues"
+Changelog = "https://github.com/ParsaFathii/PELAK/blob/main/CHANGELOG.md"
+Demo = "https://parsafathii.github.io/PELAK/"
 
 [project.scripts]
 pelak = "pelak.cli:run"
@@ -157,7 +159,7 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 # cv2's bundled stubs type ndarrays loosely; casting noise there is not worth
-# the churn in a CV project — documented decision (docs/development/testing.md)
+# the churn in a CV project — documented decision (docs/development.md)
 module = "pelak.detection.classical"
 disable_error_code = ["arg-type", "return-value", "assignment"]
 

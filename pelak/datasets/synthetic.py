@@ -3,7 +3,7 @@
 Renders realistic *approximations* of Iranian car plates and composites them
 onto varied backgrounds with configurable degradations.
 
-Honesty notes (also in datasets/README.md):
+Honesty notes (also in docs/dataset.md):
 
 * plate geometry follows the documented national layout — blue identity strip
   (flag + I.R.IRAN), 2-digit + letter + 3-digit body, province code box —

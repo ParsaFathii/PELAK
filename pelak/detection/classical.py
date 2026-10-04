@@ -22,7 +22,7 @@ province-box border (right).
 This backend trades accuracy for zero external dependencies and instant
 startup. It is the honest default: no weights ship with the project. For
 higher accuracy, configure the YOLO backend with your own weights (see
-docs/architecture/detection.md).
+docs/architecture.md).
 """
 
 from __future__ import annotations
@@ -114,7 +114,8 @@ class ClassicalDetector:
         _, strong = cv2.threshold(edge_map, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
         kernel = cv2.getStructuringElement(cv2.MORPH_RECT, _CLOSE_KERNEL)
         closed = cv2.morphologyEx(strong, cv2.MORPH_CLOSE, kernel)
-        closed = cv2.morphologyEx(closed, cv2.MORPH_OPEN, np.array((9, 3), dtype=np.uint8))
+        # vertical 2x1 open: drops single-row noise, keeps thin plate blobs
+        closed = cv2.morphologyEx(closed, cv2.MORPH_OPEN, np.ones((2, 1), dtype=np.uint8))
         return self._boxes_from_mask(closed)
 
     @staticmethod

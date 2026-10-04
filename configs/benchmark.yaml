@@ -1,5 +1,5 @@
-# Benchmark settings (see benchmarks/README.md)
-dataset_dir: benchmarks/datasets/synthetic_v1
+# Benchmark settings (see docs/benchmarking.md)
+dataset_dir: datasets/synthetic_v1
 iou_threshold: 0.5
 max_samples: 0            # 0 = all
 engine_config: null       # optional engine profile name/path

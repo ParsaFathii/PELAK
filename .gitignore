@@ -34,15 +34,8 @@ runs/
 downloads/
 models/weights/*.pt
 models/weights/*.onnx
-datasets/synthetic/
-datasets/generated/
+/datasets/
 examples/results/
-
-# Experiment / training artifacts
-training/experiments/*/
-training/runs/
-*.ckpt
-wandb/
 
 # Logs / local files
 *.log
@@ -57,6 +50,3 @@ wandb/
 !docs/assets/*.mp4
 !docs/assets/*.gif
 !docs/assets/*.png
-
-# Regenerable benchmark datasets (deterministic seeds; see benchmarks/README.md)
-benchmarks/datasets/

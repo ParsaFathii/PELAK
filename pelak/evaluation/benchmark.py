@@ -39,7 +39,7 @@ logger = get_logger("benchmark")
 class BenchmarkSettings:
     """Where to read data and how to evaluate it."""
 
-    dataset_dir: str = "benchmarks/datasets/synthetic_v1"
+    dataset_dir: str = "datasets/synthetic_v1"
     iou_threshold: float = 0.5
     max_samples: int = 0
     engine_config: str | None = None
@@ -97,7 +97,7 @@ class BenchmarkRunner:
             msg = f"Benchmark dataset not found: {self._settings.dataset_dir}"
             raise ConfigurationError(
                 msg,
-                hint="Generate one: pelak dataset generate-synthetic benchmarks/datasets/synthetic_v1",  # noqa: E501
+                hint="Generate one: pelak dataset generate-synthetic datasets/synthetic_v1",
             )
 
         references: list[str] = []
