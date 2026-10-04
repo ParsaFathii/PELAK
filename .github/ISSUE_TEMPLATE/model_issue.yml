@@ -1,0 +1,44 @@
+name: Model / recognition quality issue
+description: Wrong readings, detector misses, or quality problems
+labels: ["recognition"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Recognition issues need concrete evidence to be actionable.
+        A synthetic reproducer is ideal: `pelak dataset generate-synthetic`
+        with your seed, or a legally shareable sample.
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Which stage misbehaves?
+      options:
+        - Detection (no / wrong boxes)
+        - Rectification (skewed crops)
+        - OCR (wrong characters)
+        - Parsing (components wrong)
+        - Tracking (IDs / aggregation)
+        - Confidence (misleading scores)
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected reading vs actual reading
+      placeholder: "expected: 22ب384-11 — got: 22ن384-11"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence / reproducer
+      description: Seed + config + command, or shareable sample.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment (pelak doctor output)
+      render: shell
+    validations:
+      required: true

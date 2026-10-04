@@ -1,0 +1,56 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8cde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - name: Scan for high-entropy secrets
+        run: |
+          # lightweight guard: refuse PAT/token patterns in tracked files
+          ! git grep -nE "github_pat_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}" -- . \
+            || { echo "::error::potential secret committed"; exit 1; }
+
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    # CodeQL requires GitHub Advanced Security on private repositories;
+    # it activates automatically when the repository becomes public.
+    if: github.repository_visibility == 'public'
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - uses: actions/checkout@08c6903cd8cde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@76621b61decfe4f036b532e6986f5a88a0e603f5 # v3.29.8
+        with:
+          languages: python
+      - uses: github/codeql-action/analyze@76621b61decfe4f036b532e6986f5a88a0e603f5 # v3.29.8
+
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && github.repository_visibility == 'public'
+    steps:
+      - uses: actions/checkout@08c6903cd8cde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@595b5aeba73395f7adc5305b94e5bf5a56cb2ab5 # v4.7.3
+        with:
+          fail-on-severity: high
