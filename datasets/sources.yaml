@@ -1,0 +1,19 @@
+# Documented provenance of every data source in this repository.
+sources:
+  - name: pelak-synthetic-generator
+    kind: generator
+    license: MIT (project code) + SIL OFL 1.1 (Vazirmatn font)
+    allowed_usage: unlimited (generated pixels, no personal data)
+    attribution: renders with bundled Vazirmatn (rastikerdar/vazirmatn)
+    preprocessing: documented degradation knobs in GenerationConfig
+    annotation_format: labels.json (bbox quad + components + condition)
+    known_limitations: >-
+      Same font as the OCR templates; cannot model real font/rendering
+      diversity. NOT a substitute for a real-world benchmark dataset.
+    local_path: benchmarks/datasets/synthetic_v1
+
+  - name: samples
+    kind: synthetic samples
+    license: MIT (project) + SIL OFL 1.1 (font)
+    allowed_usage: unlimited
+    local_path: samples/

@@ -1,0 +1,13 @@
+# Synthetic benchmark dataset descriptor
+name: pelak-synthetic-v1
+seed: 2026
+count: 160
+conditions:
+  day: 40
+  angled: 40
+  night: 40
+  blur: 40
+labels: labels.json
+note: >-
+  Deterministic synthetic data (see sources.yaml). Condition blocks are
+  generated with degradations matching their labels — honest labels only.
