@@ -1,59 +1,58 @@
 # Contributing to Pelak
 
-Thank you for considering a contribution — Pelak improves through careful,
-tested engineering.
+PRs are welcome. The bar is simple: tests pass, types check, and the claim
+you're making is one you measured.
 
-## Getting started
+## Setup
 
 ```bash
-git clone https://github.com/ParsaFathii/pelak.git
-cd pelak
+git clone https://github.com/ParsaFathii/PELAK.git
+cd PELAK
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
+pre-commit install
 python scripts/verify_release.py --fast
 ```
 
-## Ground rules
-
-1. **Honesty about capabilities.** Never claim accuracy or features that are
-   not measured. Every metric in a PR must be reproducible (seed, dataset,
-   config, hardware documented).
-2. **Tests are mandatory.** Bug fixes require a regression test that fails
-   before the fix. Features require unit tests; CV features require
-   deterministic synthetic fixtures.
-3. **Quality gates must pass locally** before you open a PR:
+## Before you open the PR
 
 ```bash
-ruff check pelak api web scripts tests
-ruff format --check pelak api web scripts tests
+ruff check .
+ruff format --check .
 mypy
 pytest
 ```
 
-4. **Persian text correctness matters.** Any change touching normalisation,
-   parsing or rendering must include Persian Unicode test cases.
-5. **No secrets, no telemetry, no model binaries** in the repository.
+CI runs exactly these plus the package build.
+
+## Ground rules
+
+1. **Bug fixes need a regression test** that fails without the fix. Features
+   need unit tests; CV features need deterministic synthetic fixtures
+   (seeded).
+2. **Measured claims only.** Any accuracy number in a PR must be
+   reproducible: seed, dataset, config, hardware documented.
+3. **Persian correctness matters.** Changes touching normalisation, parsing
+   or rendering include Persian Unicode test cases.
+4. **No new hard dependencies** without opening a discussion first — the
+   zero-dependency core is a feature. Optional extras go behind extras.
+5. No secrets, no telemetry, no model binaries in the repo.
 
 ## Workflow
 
-1. Fork / create a feature branch (`feat/...`, `fix/...`).
-2. Make your change with tests.
-3. Update documentation if behaviour changed.
-4. Run the full verification: `python scripts/verify_release.py`.
-5. Open a pull request using the template. Keep PRs focused.
+1. Branch (`feat/...`, `fix/...`).
+2. Change + tests.
+3. Docs updated if behaviour changed.
+4. `python scripts/verify_release.py` green.
+5. Focused PR using the template.
 
-## Commit style
-
-Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`).
+Commits: Conventional Commits (`feat:`, `fix:`, `docs:`, ...).
 
 ## Reporting issues
 
-Use the issue templates — include the `pelak doctor` output, the config you
-used, and (when relevant) a sample image or seed to reproduce.
+Use the issue templates. Include the `pelak doctor` output, the config you
+ran with, and a sample image or a seed that reproduces the problem.
 
-## Licensing
-
-By contributing you agree that your contributions are licensed under the
-project's MIT license. Third-party code must carry its own compatible
-license notice.
+By contributing you agree your contributions are licensed under the
+project's MIT license.

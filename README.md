@@ -1,219 +1,196 @@
-# 🇮🇷 Pelak | پلاک‌یاب
+# Pelak — پلاک‌یاب
 
-### Iranian License Plate Recognition & Analytics
+Iranian license plate recognition in Python and OpenCV. It detects the plate,
+fixes the perspective, reads the characters, parses the plate format, tracks
+plates across video, and hands you structured output — without downloading
+any model weights.
 
-**Detection • Rectification • OCR • Parsing • Tracking • Benchmarking**
+![demo](docs/assets/demo.gif)
 
-Pelak is an open-source Iranian license plate recognition (ANPR) system built
-for real-world computer vision workloads: plate detection, perspective
-correction, OCR, Iranian plate-format parsing, tracking, structured outputs,
-benchmarking, and developer-friendly interfaces.
+Everything runs on a normal CPU with the bundled classical detector and
+template OCR. If you have your own YOLO weights, there's an adapter for that
+too.
 
-```text
-Input image ─▶ Detection ─▶ Rectification ─▶ OCR ─▶ Normalisation ─▶ Parsing ─▶ Validation
-                                                │
-                     JSON/CSV/HTML ◀─ Confidence ◀─ Quality Assessment ──┘
-```
+**[Try it in your browser](https://parsafathii.github.io/PELAK/)** — the same
+classical pipeline compiled to OpenCV.js, running client-side. Your photos
+never leave your machine. (While the repo is private, run it locally instead:
+`python -m http.server` inside `demo/`.)
 
-- **Zero mandatory downloads** — the bundled classical detector + template
-  OCR run out of the box on a normal CPU; no weights ship with the project.
-- **Honest engineering** — every metric in this repository is measured and
-  reproducible; limitations are documented, not hidden.
-- **Pluggable by design** — detector, OCR engine, tracker and exporters are
-  interfaces: bring a YOLO detector or a trained OCR model without touching
-  the pipelines.
+## What it looks like
 
----
-
-## Why Iranian plates are a hard problem
-
-1. **Non-Latin script** — Persian digits (۰-۹) and letters that generic OCR
-   handles poorly, with visually confusable pairs (۳/۴، ه/و).
-2. **A grammar, not free text** — `[2 digits][letter][3 digits][province code]`
-   with a category-specific letter set and shared province codes (e.g. `38`
-   maps to both Tehran and Alborz counties).
-3. **Domain-specific layout** — a blue identity strip, a boxed province panel,
-   and a Persian zero rendered as a small dot.
-4. **Real-world degradation** — blur, perspective, night shots, dirt.
-
-Pelak treats all of this as a **domain problem** (normalisation, grammar
-parsing, grammar-constrained OCR) rather than generic OCR with a Persian
-language pack bolted on.
-
-## Results (measured, reproducible)
-
-Numbers below come from `pelak benchmark` on the bundled deterministic
-synthetic set (160 samples, seed 2026, 4 condition blocks) — **not** real
-photographs. Absolute values are optimistic because the generator and the
-template OCR share the same font; relative condition ordering is meaningful.
-Reproduce with:
-
-```bash
-pelak benchmark --config configs/benchmark.yaml
-```
-
-| Metric | Value (synthetic v1) |
+| Web demo (OpenCV.js, client-side) | Streamlit UI |
 |---|---|
-| Detection precision / recall / AP@0.5 | 0.591 / 0.650 / 0.456 |
-| OCR character accuracy | 0.196 |
-| End-to-end exact match | 0.075 |
-| Latency mean / p95 (CPU) | 24.59 / 53.29 ms |
-| Throughput | 40.67 fps |
+| ![web demo](docs/assets/demo-web.png) | ![streamlit](docs/assets/streamlit.png) |
 
-Per-condition exact match: **day 17.5% · angled 7.5% · night 2.5% · blur 2.5%**
+The CLI is equally direct:
 
-> These are the honest numbers of the zero-dependency baseline stack. The
-> documented upgrade path — a trained YOLO detector and a trained OCR model —
-> exists precisely because of them (`ROADMAP.md`).
+![cli](docs/assets/cli.svg)
 
-## Project structure
+## Why this isn't "just OCR"
 
-```text
-pelak/
-├── pelak/            the library (config, detection, ocr, parsing, tracking,
-│                     pipelines, evaluation, exporters, datasets, cli)
-├── api/              FastAPI service (multipart-only, hardened uploads)
-├── web/              Streamlit demo (Persian RTL)
-├── configs/          default / cpu / gpu / benchmark profiles
-├── datasets/         dataset sources + generator documentation
-├── benchmarks/       methodology, configs, recorded results
-├── docs/             architecture, guides, ADRs, fa/ (فارسی)
-├── examples/         Python API snippets
-├── models/           registry for your own weights (none bundled)
-├── scripts/          verify_release.py, benchmark builder, demo builder
-├── tests/            unit / integration / regression / performance
-├── training/         reusable training scaffolding
-└── .github/          CI, security workflows, issue templates
-```
+I've watched generic OCR faceplant on Iranian plates often enough to build
+this. The problem is more specific than it looks:
 
-## Installation
+- Persian digits (۰-۹), several of which are near-twins of each other (۳/۴)
+  or of Latin characters
+- a fixed grammar — `[2 digits][letter][3 digits][province code]` — where
+  the letter encodes the vehicle category (ت taxi, ا government, پ police, …)
+- province codes that are shared between provinces (38 is Tehran *and*
+  Alborz), so "the" province can't always be resolved
+- the Persian zero, which prints as a dot
+- a blue identity strip on the left and a boxed province panel on the right
+  that love to confuse segmentation
 
-Python **3.10+**.
+So Pelak is a domain pipeline, not a wrapper around tesseract with a Persian
+language pack. Normalisation, grammar-constrained matching, zone-aware
+parsing — all of it assumes the plate format and uses it.
+
+## Install
+
+Python 3.10+.
 
 ```bash
-git clone https://github.com/ParsaFathii/pelak.git
-cd pelak
-python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
+git clone https://github.com/ParsaFathii/PELAK.git
+cd PELAK
+python -m venv .venv && source .venv/bin/activate
+pip install -e .
 pelak doctor
 ```
 
-Optional extras keep the core lean (spec: no FastAPI/Streamlit needed for
-inference):
+Optional extras — the core stays lean, pull only what you need:
 
 ```bash
-pip install "pelak[api]"            # FastAPI service
-pip install "pelak[ui]"            # Streamlit demo
-pip install "pelak[yolo]"         # YOLO detector adapter (AGPL — see THIRD_PARTY_LICENSES.md)
-pip install "pelak[ocr-tesseract]"# tesseract backend
+pip install "pelak[api]"             # FastAPI service
+pip install "pelak[ui]"              # Streamlit demo
+pip install "pelak[yolo]"            # ultralytics adapter (AGPL)
+pip install "pelak[ocr-tesseract]"   # tesseract as second opinion
 ```
 
-## Quickstart
+## Usage
 
-### Python API
+CLI:
+
+```bash
+pelak image traffic.jpg --output out --annotated --csv
+pelak image ./photos/                     # whole directory
+pelak video dashcam.mp4                   # tracking + temporal voting
+pelak stream 0                            # webcam
+pelak benchmark --config configs/benchmark.yaml
+pelak dataset generate-synthetic mydata --count 100 --seed 42
+pelak doctor
+```
+
+Python:
 
 ```python
 from pelak import PelakEngine
 
 engine = PelakEngine.from_config("configs/default.yaml")
-result = engine.predict("traffic.jpg")     # FrameResult
+result = engine.predict("traffic.jpg")
 for plate in result.results:
-    print(plate.plate.canonical(),         # e.g. 22ب384-11
-          plate.plate.to_persian(),        # ۲۲ب۳۸۴-۱۱
-          plate.confidence.final)
+    print(
+        plate.plate.canonical(),  # 22b384-11
+        plate.plate.to_persian(),  # ۲۲ب۳۸۴-۱۱
+        plate.confidence.final,
+    )
 ```
 
-### CLI
-
-```bash
-pelak image samples/images/sample_0000.png --output out --annotated --csv
-pelak image ./photos/                       # batch a directory
-pelak video traffic.mp4                     # tracking + temporal aggregation
-pelak stream 0                              # webcam
-pelak benchmark --config configs/benchmark.yaml
-pelak dataset generate-synthetic mydata --count 100 --seed 42
-pelak models list
-pelak doctor
-```
-
-### REST API
+REST API:
 
 ```bash
 pip install "pelak[api]"
 uvicorn api.main:app --reload
-# POST /api/v1/predict/image  (multipart), GET /api/v1/health|version|models|metrics
+# POST /api/v1/predict/image (multipart)
+# GET  /api/v1/health | version | models | metrics
 ```
 
-### Web demo
+Web UI:
 
 ```bash
 pip install "pelak[ui]"
 streamlit run web/app.py
 ```
 
-## Architecture
+## Measured numbers
 
-```mermaid
-flowchart LR
-    A[Input image / video / stream] --> B[Detector<br/>classical | YOLO]
-    B --> C[Rectification<br/>perspective warp]
-    C --> D[Quality assessment]
-    C --> E[OCR backend<br/>template | tesseract]
-    E --> F[Persian normalisation]
-    F --> G[Plate parser<br/>grammar + provinces]
-    D --> H[Confidence aggregation]
-    G --> H
-    H --> I[JSON / CSV / HTML / annotated image]
-    A --> J[Tracker<br/>IoU + temporal voting]
-    J --> I
+From `pelak benchmark` on the synthetic set (160 samples, seed 2026, four
+condition blocks):
+
+| Metric | Value |
+|---|---|
+| Detection precision / recall / AP@0.5 | 0.59 / 0.65 / 0.46 |
+| OCR character accuracy | 0.20 |
+| End-to-end exact match | 0.08 |
+| Latency mean / p95 (CPU) | 25 / 53 ms |
+| Throughput | 41 fps |
+
+Read these with the caveats in [docs/benchmarking.md](docs/benchmarking.md).
+Short version: the generator and the OCR share a font, so absolute OCR numbers
+are optimistic; conditions rank as expected (angle hurts, night and blur hurt
+more). The recorded numbers are why the YOLO adapter and the training
+scaffolding exist — the classical stack is a baseline, not the end state.
+
+## How it works
+
+```
+image ─▶ detection ─▶ rectification ─▶ OCR ─▶ normalisation ─▶ parsing
+                                                              │
+                     JSON / CSV / HTML ◀─ confidence ◀─ quality
 ```
 
-Read the details in [`docs/architecture/`](docs/architecture/overview.md) —
-including five ADRs covering the detector abstraction, OCR strategy, weight
-distribution, CLI framework and API shape.
+- **Detection** — classical CV: edge-density and plate-colour candidate paths,
+  geometry filtering, explainable scoring, NMS, then a `minAreaRect` snug onto
+  the plate body. Swap in YOLO via config when you have weights.
+- **Rectification** — quad ordering robust to rotation, perspective warp to a
+  canonical 601×128 crop, with a bail-out for implausible geometry.
+- **OCR** — contour segmentation (holes are letter interiors, merged blobs
+  split at low-ink valleys), zone classification, then chamfer matching
+  against Vazirmatn-rendered templates, with a grammar-constrained second
+  pass for the digit/letter slots.
+- **Parsing** — the grammar plus letter→category and province-code tables in
+  `pelak/parsing/data/` (source cited). Ambiguous province codes return all
+  candidates instead of a guess.
+- **Tracking** — greedy IoU matching with temporal majority voting for video.
 
-## What is (and is not) included
-
-| Included | Not included (documented) |
-|---|---|
-| Working detection → OCR → parsing → tracking pipeline | Pretrained model weights (licensing; bring your own) |
-| Honest, reproducible benchmarks | Real-world benchmark datasets (no redistribution rights) |
-| 141 tests (unit/integration/regression/performance) | Trained OCR model (scaffolding in `training/`) |
-| CLI, REST API, Streamlit demo | Motorcycle two-row plates (roadmap) |
-| Deterministic synthetic generator | Hidden telemetry of any kind |
+Details: [docs/architecture.md](docs/architecture.md) ·
+فارسی: [docs/fa/README.md](docs/fa/README.md)
 
 ## Limitations
 
-- The **classical + template stack is a baseline**. Single-character OCR
-  substitutions (e.g. ۳/۴) are the dominant error mode on degraded input;
-  the benchmark numbers above quantify it honestly.
-- **No weights ship** — YOLO integration requires your own trained weights
-  in `models/registry.yaml`.
-- Synthetic benchmarks **overstate** photographic accuracy (shared font).
-- Province codes map to multiple provinces — Pelak reports all candidates.
-- Extreme occlusion, very small plates and severe motion blur remain hard.
+- No pretrained weights ship with the repo (licensing). Detection and OCR
+  numbers above are the zero-dependency baseline; bring a YOLO model if you
+  need production-grade accuracy.
+- Motorcycle two-row plates are not supported yet.
+- Single-character substitutions (۳/۴ and friends) are the dominant OCR error
+  mode on degraded input — visible in the per-condition numbers.
+- Severe occlusion, tiny plates and heavy motion blur remain hard.
+
+## Repository layout
+
+```
+pelak/       the library — detection, ocr, parsing, tracking, pipeline, cli
+api/         FastAPI service
+web/         Streamlit demo (Persian RTL)
+demo/        browser demo — the pipeline ported to OpenCV.js
+configs/     default / cpu / gpu / benchmark profiles
+samples/     a dozen synthetic samples with labels
+scripts/     release verification, demo asset builders
+docs/        architecture, benchmarking, deployment, development, فارسی
+tests/       unit / integration / regression / performance
+```
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) — quality gates, test requirements,
-and the no-fabricated-metrics rule. Security reports: [`SECURITY.md`](SECURITY.md).
+PRs welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). The bar is simple:
+tests pass, types check, no new hard dependencies without a discussion.
+Security issues: [SECURITY.md](SECURITY.md).
 
 ## License
 
-MIT © 2026 [Parsa Fathi](https://github.com/ParsaFathii). Third-party
-components remain under their own licenses — see
-[`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+MIT. The bundled Vazirmatn font is SIL OFL 1.1 (`pelak/assets/fonts/OFL.txt`).
+The optional YOLO extra pulls in ultralytics, which is AGPL-3.0 — that's your
+call to make, not mine.
 
-## Citation
+---
 
-```bibtex
-@software{fathi_pelak_2026,
-  author = {Fathi, Parsa},
-  title = {Pelak — Iranian License Plate Recognition},
-  year = {2026},
-  url = {https://github.com/ParsaFathii/pelak}
-}
-```
-
-Maintained by **Parsa Fathi** · با کیفیت و صداقت ساخته شد 🇮🇷
+Maintained by [Parsa Fathi](https://github.com/ParsaFathii) — از مشهد، با وسواس 🇮🇷

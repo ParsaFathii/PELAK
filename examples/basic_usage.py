@@ -1,4 +1,5 @@
 """Minimal Pelak usage — the Python API in 10 lines."""
+
 from pelak import PelakEngine
 
 engine = PelakEngine.from_config("configs/default.yaml")
