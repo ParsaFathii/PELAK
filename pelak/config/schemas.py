@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from pelak.domain.enums import DetectorKind, OCRBackendKind, PerformanceMode
@@ -76,6 +78,13 @@ class TrackingConfig(BaseConfig):
     max_lost_frames: int = Field(default=15, ge=1)
     min_observations: int = Field(default=2, ge=1, description="Frames needed to confirm a track.")
     keep_history: bool = Field(default=False, description="Retain per-frame observations.")
+    vote: Literal["per-frame", "track"] = Field(
+        default="track",
+        description=(
+            "Temporal vote over a track's reads: position-wise weighted "
+            "majority (track, default) or the best single frame read (per-frame)."
+        ),
+    )
 
 
 class VideoConfig(BaseConfig):

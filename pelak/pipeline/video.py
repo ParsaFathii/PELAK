@@ -247,7 +247,7 @@ class VideoPipeline:
 
     def _summarise_track(self, track: Track) -> TrackedPlate:
         best_plate: object | None = getattr(track, "best_plate", None)
-        final_text, agreement = stabilised_reading(track)
+        final_text, agreement = stabilised_reading(track, self._tracking_config.vote)
         observations = (
             [
                 TrackObservation(
