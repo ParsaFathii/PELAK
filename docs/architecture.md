@@ -66,9 +66,14 @@ factor. It's a heuristic, not a probability; the decomposition is exposed in
 the output so you can apply your own thresholds.
 
 **Tracking** (`pelak/tracking/`) — greedy IoU matching with a lost-frame
-tolerance and temporal majority voting across a track. The video pipeline
-redetects only every N frames by default (`redetect_interval`) and propagates
-boxes in between.
+tolerance and a temporal vote across a track's reads. Two modes
+(`TrackingConfig.vote` / `pelak video --vote`): `track` (default) votes per
+character position, weighted by each frame's confidence, over the modal
+reading length — a frame with one misread character no longer loses its whole
+vote, and a dropped character cannot shift every later position; `per-frame`
+takes the best single frame read instead. The video pipeline redetects only
+every N frames by default (`redetect_interval`) and propagates boxes in
+between.
 
 ## Module map
 
