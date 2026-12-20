@@ -17,7 +17,7 @@ from __future__ import annotations
 import json as _json
 import sys
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 import typer
 from rich.console import Console
@@ -177,6 +177,14 @@ def video(
     max_frames: Annotated[
         int, typer.Option("--max-frames", help="Stop after N frames (0 = all).")
     ] = 0,
+    vote: Annotated[
+        Literal["per-frame", "track"],
+        typer.Option(
+            "--vote",
+            help="Temporal vote: track = position-wise weighted majority (default), "
+            "per-frame = best single frame read.",
+        ),
+    ] = "track",
     config: ConfigOption = None,
     verbose: VerboseOption = False,
     quiet: QuietOption = False,
@@ -189,6 +197,7 @@ def video(
         engine = PelakEngine.from_config(config)
         if max_frames:
             engine.settings.video.max_frames = max_frames
+        engine.settings.tracking.vote = vote
         result = engine.process_video(path)
     except PelakError as exc:
         _fail(exc, verbose)
