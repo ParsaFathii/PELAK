@@ -43,6 +43,13 @@ dependency review activate themselves when the repo is public) and **Demo**
 private). Windows gets one job (3.12) to keep the minute bill sane; the full
 matrix runs on Linux.
 
+`constraints/ci.txt` pins the known-good set the CI installs should resolve
+against — verified together in clean venvs on 3.10, 3.12 and 3.13 (see the
+file header). The ranges in `pyproject.toml` stay open for real users; the
+pins are bumped deliberately, one bump per PR, with the suite run locally
+first. The Install step consumes the file with
+`pip install -c constraints/ci.txt -e ".[dev]"` (see #15 for the wiring).
+
 ## Conventions
 
 - Type hints everywhere; mypy strict-ish (`disallow_untyped_defs`).
