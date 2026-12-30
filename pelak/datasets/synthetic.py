@@ -20,10 +20,9 @@ produce byte-identical images, which makes regression testing reliable.
 
 from __future__ import annotations
 
-import io
 import math
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 import arabic_reshaper
@@ -32,7 +31,6 @@ import numpy as np
 from bidi.algorithm import get_display
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
-from pelak.domain.enums import PlateType
 from pelak.utils.paths import font_path
 
 # Layout proportions of the rendered plate (fractions of plate width).
@@ -108,6 +106,17 @@ class GenerationConfig:
     province_codes: tuple[str, ...] = ("11", "22", "33", "44", "55", "66", "77", "88", "99", "10")
     keep_plate_size_px: int = 0
     """When > 0, plate height is exactly this many pixels (deterministic)."""
+    motion_blur_max: float = 0.0
+    """Max motion-blur kernel length in px, applied to the plate polygon only.
+
+    Photometric: the quad is untouched. 0 disables it and consumes no
+    randomness, so existing configurations keep their exact random stream."""
+    skew_max: float = 0.0
+    """Max perspective skew (slant + tilt) as a controlled homography.
+
+    Geometric: the quad tracks the warp exactly. When > 0 it *replaces* the
+    random perspective warp, so a condition block measures a single
+    degradation. 0 disables it and consumes no randomness."""
 
 
 def _font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
@@ -145,7 +154,6 @@ class SyntheticPlateGenerator:
         plate_type: str = "private",
     ) -> Image.Image:
         """Render the flat (frontal) plate image at native resolution."""
-        cfg = self._config
         background = BACKGROUNDS.get(plate_type, BACKGROUNDS["private"])
         dark_text = plate_type not in {"government", "police"}
         text_color = TEXT_DARK if dark_text else TEXT_LIGHT
@@ -161,9 +169,7 @@ class SyntheticPlateGenerator:
         band_h = RENDER_H // 8
         for i, color in enumerate([(24, 96, 48), (240, 240, 240), (178, 34, 30)]):
             top = RENDER_H // 2 - band_h * 3 // 2 + i * band_h
-            draw.rectangle(
-                [strip_w // 2 - 36, top, strip_w // 2 + 36, top + band_h], fill=color
-            )
+            draw.rectangle([strip_w // 2 - 36, top, strip_w // 2 + 36, top + band_h], fill=color)
 
         latin_font = _font(22, bold=False)
         label = "I.R.IRAN"
@@ -224,8 +230,11 @@ class SyntheticPlateGenerator:
         components = self._random_components(rng)
         plate_type = rng.choice(cfg.categories)
         plate = self.render_plate(
-            components["two_digit"], components["letter"], components["three_digit"],
-            components["province_code"], plate_type,
+            components["two_digit"],
+            components["letter"],
+            components["three_digit"],
+            components["province_code"],
+            plate_type,
         )
 
         scene_w, scene_h = cfg.scene_size
@@ -241,12 +250,19 @@ class SyntheticPlateGenerator:
             target_h = max(12, int(target_w / PLATE_ASPECT))
         plate = plate.resize((target_w, target_h), Image.Resampling.LANCZOS)
 
-        # perspective
-        if cfg.perspective and rng.random() < 0.85:
+        # perspective — a controlled skew takes precedence over the random
+        # warp: a block that enables skew must measure exactly one geometric
+        # degradation, so the random jitter path (and its rng draws) is skipped.
+        if cfg.skew_max > 0:
+            plate, quad_local = self._skew_plate(plate, rng)
+        elif cfg.perspective and rng.random() < 0.85:
             plate, quad_local = self._warp_plate(plate, rng)
         else:
             quad_local = [
-                (0, 0), (plate.width - 1, 0), (plate.width - 1, plate.height - 1), (0, plate.height - 1)
+                (0, 0),
+                (plate.width - 1, 0),
+                (plate.width - 1, plate.height - 1),
+                (0, plate.height - 1),
             ]
 
         # scene background
@@ -272,6 +288,10 @@ class SyntheticPlateGenerator:
         if cfg.rotation_max_deg > 0:
             angle = rng.uniform(-cfg.rotation_max_deg, cfg.rotation_max_deg)
             scene, quad = self._rotate_scene(scene, quad, angle)
+
+        # Directional motion blur is photometric — it leaves the quad alone,
+        # the label keeps describing the same plate corners.
+        scene = self._motion_blur_plate(scene, quad, rng)
 
         # photometric degradations (labels unchanged by construction)
         scene = self._degrade(scene, rng, include_rotation=False)
@@ -314,7 +334,10 @@ class SyntheticPlateGenerator:
             )
 
         corners = [(0, 0), (w - 1, 0), (w - 1, h - 1), (0, h - 1)]
-        dst = [(x + dx, y + dy) for (x, y), (dx, dy) in zip(corners, (jittered() for _ in range(4)), strict=True)]
+        dst = [
+            (x + dx, y + dy)
+            for (x, y), (dx, dy) in zip(corners, (jittered() for _ in range(4)), strict=True)
+        ]
 
         src_np = np.float32(corners)
         dst_np = np.float32(dst)
@@ -326,7 +349,108 @@ class SyntheticPlateGenerator:
             borderValue=(0, 0, 0),
         )
         # clip transparent border by re-masking: keep black background as scene blend
-        return Image.fromarray(cv2.cvtColor(warped, cv2.COLOR_BGR2RGB)), [(float(x), float(y)) for x, y in dst]
+        quad = [(float(x), float(y)) for x, y in dst]
+        return Image.fromarray(cv2.cvtColor(warped, cv2.COLOR_BGR2RGB)), quad
+
+    def _skew_plate(
+        self, plate: Image.Image, rng: random.Random
+    ) -> tuple[Image.Image, list[tuple[float, float]]]:
+        """Controlled slant/tilt homography with an exactly tracked quad.
+
+        The top edge is narrowed (tilt) and shifted sideways (slant) while the
+        bottom edge keeps its width, so the severity is readable off the quad.
+        The plate is warped into a canvas wide enough that no corner clips —
+        the ground truth describes the plate and only the plate.
+
+        rng note: called only when ``skew_max > 0``; a disabled knob draws
+        nothing, so legacy configurations keep their exact random stream.
+        """
+        cfg = self._config
+        w, h = plate.size
+        slant = rng.uniform(0.4, 1.0) * cfg.skew_max * w
+        tilt = rng.uniform(0.3, 0.8) * cfg.skew_max
+        inset = w * tilt / 2.0
+
+        pad = math.ceil(slant / 2) + 2
+        corners = [
+            (0.0, 0.0),
+            (float(w - 1), 0.0),
+            (float(w - 1), float(h - 1)),
+            (0.0, float(h - 1)),
+        ]
+        dst = [
+            (pad + inset + slant / 2, 0.0),
+            (pad + w - 1.0 - inset + slant / 2, 0.0),
+            (pad + w - 1.0 - slant / 2, float(h - 1)),
+            (pad - slant / 2, float(h - 1)),
+        ]
+        matrix = cv2.getPerspectiveTransform(np.float32(corners), np.float32(dst))
+        warped = cv2.warpPerspective(
+            cv2.cvtColor(np.asarray(plate.convert("RGB")), cv2.COLOR_RGB2BGR),
+            matrix,
+            (w + 2 * pad, h),
+            borderValue=(0, 0, 0),
+        )
+        image = Image.fromarray(cv2.cvtColor(warped, cv2.COLOR_BGR2RGB))
+        if image.width >= cfg.scene_size[0] - 20:
+            # keep the placement margins meaningful on small scenes: scale the
+            # whole canvas (and the quad with it) instead of clipping corners
+            old_w, old_h = image.size
+            new_w = cfg.scene_size[0] - 20
+            new_h = max(12, int(old_h * new_w / old_w))
+            image = image.resize((new_w, new_h), Image.Resampling.LANCZOS)
+            dst = [(x * new_w / old_w, y * new_h / old_h) for x, y in dst]
+        return image, dst
+
+    def _motion_blur_plate(
+        self,
+        scene: np.ndarray,
+        quad: list[list[float]] | list[tuple[float, float]],
+        rng: random.Random,
+    ) -> np.ndarray:
+        """Directional blur restricted to the plate polygon (photometric).
+
+        Kernel length scales with ``motion_blur_max`` and the direction rolls
+        a few degrees per sample. Everything outside the plate polygon stays
+        sharp, so the detector background is untouched and the quad is
+        unaffected. A disabled knob returns the scene untouched without
+        consuming any randomness, keeping legacy output byte-identical.
+        """
+        cfg = self._config
+        if cfg.motion_blur_max <= 0:
+            return scene
+        length = max(3, round(rng.uniform(0.5, 1.0) * cfg.motion_blur_max))
+        angle_deg = rng.uniform(-15.0, 15.0)
+
+        kernel = np.zeros((length, length), dtype=np.float32)
+        cv2.line(kernel, (0, length // 2), (length - 1, length // 2), 1.0, 1)
+        rot = cv2.getRotationMatrix2D(((length - 1) / 2.0, (length - 1) / 2.0), angle_deg, 1.0)
+        kernel = cv2.warpAffine(kernel, rot, (length, length))
+        total = float(kernel.sum())
+        if total <= 0:
+            return scene
+        kernel /= total
+
+        pts = np.asarray(quad, dtype=np.float32).reshape(-1, 2)
+        x0, y0 = np.floor(pts.min(axis=0)).astype(int)
+        x1, y1 = np.ceil(pts.max(axis=0)).astype(int)
+        x0, y0 = max(int(x0), 0), max(int(y0), 0)
+        x1 = min(int(x1) + 1, scene.shape[1])
+        y1 = min(int(y1) + 1, scene.shape[0])
+        if x1 - x0 < 2 or y1 - y0 < 2:
+            return scene
+
+        roi = scene[y0:y1, x0:x1]
+        blurred = cv2.filter2D(roi, -1, kernel, borderType=cv2.BORDER_REPLICATE)
+
+        mask = np.zeros(scene.shape[:2], dtype=np.float32)
+        cv2.fillPoly(mask, [np.round(pts).astype(np.int32)], 1.0)
+        soft = cv2.GaussianBlur(mask, (0, 0), 1.5)[y0:y1, x0:x1, None]
+
+        scene[y0:y1, x0:x1] = (
+            blurred.astype(np.float32) * soft + roi.astype(np.float32) * (1.0 - soft)
+        ).astype(np.uint8)
+        return scene
 
     def _make_background(self, rng: random.Random, width: int, height: int) -> np.ndarray:
         """Structured, non-uniform scene backgrounds (not plain color)."""
@@ -381,8 +505,11 @@ class SyntheticPlateGenerator:
         matrix[0, 2] += pad
         matrix[1, 2] += pad
         rotated = cv2.warpAffine(
-            scene, matrix, (w + 2 * pad, h + 2 * pad),
-            flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE,
+            scene,
+            matrix,
+            (w + 2 * pad, h + 2 * pad),
+            flags=cv2.INTER_CUBIC,
+            borderMode=cv2.BORDER_REPLICATE,
         )
         result = rotated[pad : pad + h, pad : pad + w]
 
@@ -456,7 +583,9 @@ class SyntheticPlateGenerator:
         shadow = Image.new("L", (w, h), 0)
         draw = ImageDraw.Draw(shadow)
         x0 = rng.randint(-w // 3, w)
-        draw.polygon([(x0, 0), (x0 + w // 2, 0), (x0 - w // 3 + w // 2, h), (x0 - w // 3, h)], fill=90)
+        draw.polygon(
+            [(x0, 0), (x0 + w // 2, 0), (x0 - w // 3 + w // 2, h), (x0 - w // 3, h)], fill=90
+        )
         shadow = shadow.filter(ImageFilter.GaussianBlur(24))
         black = Image.new("RGB", (w, h), (0, 0, 0))
         return Image.composite(black, image, shadow.point(lambda p: p // 3))
