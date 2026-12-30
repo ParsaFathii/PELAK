@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — v0.2.0 work in progress
+
+### Added
+- Temporal read voting for video tracks: the track's final read now comes
+  from a character-position-wise vote weighted by each frame's confidence,
+  pooled to the modal reading length (`TrackingConfig.vote`, CLI
+  `pelak video --vote {per-frame,track}`, default `track`).
+
+### Changed
+- The track-level whole-read majority vote is replaced by the position-wise
+  vote — a frame that differs from the majority in one character now
+  contributes its agreeing positions instead of being discarded whole.
+  `--vote per-frame` opts out of temporal aggregation entirely (best single
+  frame read).
+
 ## 0.1.0 — October 2026
 
 First release that I'd hand to someone else.

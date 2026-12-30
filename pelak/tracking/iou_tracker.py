@@ -6,7 +6,8 @@ Design (docs/architecture.md):
 * track lifecycle: TENTATIVE -> CONFIRMED -> LOST (removed after
   `max_lost_frames` without a match);
 * every OCR reading of a track is recorded and the final stabilised text is
-  the majority vote over normalised readings, weighted by confidence.
+  a confidence-weighted vote over the track's readings (position-wise by
+  default, best single frame with vote="per-frame" — pelak.tracking.voting).
 
 A full ByteTrack-style motion model is deliberately NOT used: plate motion
 between sampled frames is dominated by camera/vehicle geometry, and greedy
@@ -17,11 +18,11 @@ licensing/weight of external trackers.
 
 from __future__ import annotations
 
-from collections import Counter
 from dataclasses import dataclass, field
 
 from pelak.config.schemas import TrackingConfig
 from pelak.domain.models import Detection
+from pelak.tracking.voting import best_frame_vote, char_position_vote
 
 
 @dataclass(slots=True)
@@ -48,25 +49,16 @@ class Track:
                 self.best_confidence = confidence
 
 
-def stabilised_reading(track: Track) -> tuple[str, float]:
-    """Confidence-weighted majority vote over a track's readings.
+def stabilised_reading(track: Track, mode: str = "track") -> tuple[str, float]:
+    """Stabilised read over a track's readings.
 
-    Returns (text, agreement_ratio). Agreement is the confidence-weighted
-    share of the winning reading — usable directly as the temporal
-    confidence component in `pelak.recognition.confidence.aggregate`.
+    mode="track" (default) votes per character position, weighted by
+    each frame's confidence; mode="per-frame" takes the single
+    highest-confidence frame read. See ``pelak.tracking.voting``.
     """
-    if not track.readings:
-        return "", 0.0
-    scores: Counter[str] = Counter()
-    total = 0.0
-    for text, confidence in track.readings:
-        scores[text] += confidence
-        total += confidence
-    if total <= 0:
-        top, count = scores.most_common(1)[0]
-        return top, count / len(track.readings)
-    top, weight = scores.most_common(1)[0]
-    return top, round(weight / total, 4)
+    if mode == "per-frame":
+        return best_frame_vote(track.readings)
+    return char_position_vote(track.readings)
 
 
 class IoUTracker:

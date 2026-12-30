@@ -62,6 +62,19 @@ class TestCoreCommands:
         result = runner.invoke(app, ["image", "/nonexistent/img.png"])
         assert result.exit_code == 2
 
+    def test_video_help_documents_vote_option(self) -> None:
+        result = runner.invoke(app, ["video", "--help"])
+        assert result.exit_code == 0
+        assert "--vote" in result.output
+        assert "per-frame" in result.output
+        assert "track" in result.output
+
+    def test_video_rejects_unknown_vote_mode(self) -> None:
+        # The Literal annotation must fail the option before the file is
+        # ever opened (exit code 2 = usage error).
+        result = runner.invoke(app, ["video", "/nonexistent/v.mp4", "--vote", "median"])
+        assert result.exit_code == 2
+
     def test_dataset_generation(self, tmp_path) -> None:
         result = runner.invoke(
             app, ["dataset", "generate-synthetic", str(tmp_path), "--count", "2"]
