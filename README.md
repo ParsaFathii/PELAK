@@ -113,22 +113,24 @@ streamlit run web/app.py
 
 ## Measured numbers
 
-From `pelak benchmark` on the synthetic set (160 samples, seed 2026, four
+From `pelak benchmark` on the synthetic set (240 samples, seed 2026, six
 condition blocks):
 
 | Metric | Value |
 |---|---|
-| Detection precision / recall / AP@0.5 | 0.59 / 0.65 / 0.46 |
-| OCR character accuracy | 0.20 |
-| End-to-end exact match | 0.08 |
-| Latency mean / p95 (CPU) | 25 / 53 ms |
-| Throughput | 41 fps |
+| Detection precision / recall / AP@0.5 | 0.62 / 0.70 / 0.56 |
+| OCR character accuracy | 0.22 |
+| End-to-end exact match | 0.10 |
+| Latency mean / p95 (CPU) | 25 / 54 ms |
+| Throughput | 39 fps |
 
 Read these with the caveats in [docs/benchmarking.md](docs/benchmarking.md).
 Short version: the generator and the OCR share a font, so absolute OCR numbers
-are optimistic; conditions rank as expected (angle hurts, night and blur hurt
-more). The recorded numbers are why the YOLO adapter and the training
-scaffolding exist — the classical stack is a baseline, not the end state.
+are optimistic; skew is fatal to the classical stack (0/40 exact), night and
+blur nearly so, and motion-blur scores *above* day — a counter-intuitive but
+reproducible result documented in docs/benchmarking.md. The recorded numbers
+are why the YOLO adapter and the training scaffolding exist — the classical
+stack is a baseline, not the end state.
 
 ## How it works
 

@@ -10,26 +10,37 @@ because of these numbers, not despite them.
 Run it yourself:
 
 ```bash
-python scripts/build_benchmark_dataset.py    # 160 samples, 4 condition blocks, seed 2026
+python scripts/build_benchmark_dataset.py    # 240 samples, 6 condition blocks, seed 2026
 pelak benchmark --config configs/benchmark.yaml
 ```
 
 ## Recorded results
 
-Linux x86_64, CPU only, Python 3.12, OpenCV 5.0 — synthetic set v1 (160
-samples, seed 2026, four condition blocks). Expect small drift on other
+Linux x86_64, CPU only, Python 3.12.16, OpenCV 5.1.0 — synthetic set v1 (240
+samples, seed 2026, six condition blocks). Expect small drift on other
 hardware and OpenCV builds; the relative ordering between conditions is
 stable.
 
 | Metric | Value |
 |---|---|
-| Detection precision / recall / AP@0.5 | 0.59 / 0.65 / 0.46 |
-| OCR character accuracy | 0.20 |
-| End-to-end exact match | 0.08 |
-| Latency mean / p95 | 25 / 53 ms |
-| Throughput | 41 fps |
+| Detection precision / recall / AP@0.5 | 0.62 / 0.70 / 0.56 |
+| OCR character accuracy | 0.22 |
+| End-to-end exact match | 0.10 |
+| Latency mean / p95 | 25 / 54 ms |
+| Throughput | 39 fps |
 
-Exact match per condition: day 17.5% · angled 7.5% · night 2.5% · blur 2.5%.
+Exact match per condition: day 17.5% · angled 7.5% · night 2.5% · blur 2.5% ·
+motion-blur 32.5% · skew 0%.
+
+The four original blocks are byte-identical to the earlier 160-sample build
+(append-only conditions, same seeds) and their per-condition numbers are
+unchanged; the aggregate moved only because the two new blocks join the
+average. Two v2 findings recorded as-is: the controlled skew homography
+(slant/tilt up to 0.30) takes exact match to 0/40 — rectification cannot
+recover it yet, which is precisely the gap this benchmark exists to expose —
+and plate-local motion blur scores above day (32.5% vs 17.5%). No mechanism is
+claimed for the latter; it is deterministic under seed 2026 and worth a
+dedicated investigation before anyone quotes it.
 
 ## Read the numbers honestly
 
