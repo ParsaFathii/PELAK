@@ -46,6 +46,29 @@ CONDITIONS: dict[str, GenerationConfig] = {
         noise_sigma=6.0,
         night_probability=0.0,
     ),
+    # v2 blocks sit after the original four: conditions are generated in
+    # dict order with per-condition (seed, index) pairs, so appending keeps
+    # every existing sample byte-identical. Each new block is the day
+    # baseline plus exactly one degradation — and the knobs are inert when
+    # disabled (no rng draws), so nothing else shifts.
+    "motion-blur": GenerationConfig(
+        perspective=False,
+        max_blur_px=0.8,
+        noise_sigma=3.0,
+        brightness_jitter=0.12,
+        night_probability=0.0,
+        rotation_max_deg=3.0,
+        motion_blur_max=9.0,
+    ),
+    "skew": GenerationConfig(
+        perspective=False,
+        max_blur_px=0.8,
+        noise_sigma=3.0,
+        brightness_jitter=0.12,
+        night_probability=0.0,
+        rotation_max_deg=3.0,
+        skew_max=0.30,
+    ),
 }
 
 
